@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solutions — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero { padding:120px 0 60px; position:relative; overflow:hidden; background:var(--bg2); border-bottom:1px solid var(--border); }
+    .page-hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 50% 80% at 60% 50%, rgba(0,229,255,0.05) 0%, transparent 60%); }
+
+    /* Industry tabs */
+    .industry-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 48px; }
+    .industry-tab {
+      padding: 10px 20px; border: 1px solid var(--border);
+      border-radius: 4px; cursor: pointer; font-family: var(--font-display);
+      font-size: 0.7rem; letter-spacing: 2px; color: var(--text-muted);
+      transition: all 0.2s; background: var(--surface);
+    }
+    .industry-tab.active, .industry-tab:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+
+    /* Solution cards */
+    .solution-card {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-bottom: 32px;
+      transition: all 0.3s;
+    }
+    .solution-card:hover { border-color: rgba(0,229,255,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .solution-card:nth-child(even) { direction: rtl; }
+    .solution-card:nth-child(even) > * { direction: ltr; }
+    .solution-content { padding: 48px; }
+    .solution-industry { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+    .solution-title { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 16px; }
+    .solution-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 24px; }
+    .solution-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+    .solution-features li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--text-muted); }
+    .solution-features li::before { content: '✦'; color: var(--cyan); font-size: 0.6rem; flex-shrink: 0; }
+    .solution-visual {
+      background: var(--surface2); display: flex; align-items: center;
+      justify-content: center; font-size: 5rem; position: relative; overflow: hidden;
+      min-height: 300px;
+    }
+    .solution-visual::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,229,255,0.06) 0%, transparent 70%);
+    }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .price-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 36px; position: relative; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .price-card.featured {
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+    }
+    .price-card.featured::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--red));
+    }
+    .featured-badge {
+      position: absolute; top: 16px; right: 16px;
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 2px;
+      background: var(--cyan); color: var(--bg); padding: 3px 10px;
+      border-radius: 2px;
+    }
+    .price-plan { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 3px; margin-bottom: 16px; }
+    .price-amount { font-family: var(--font-display); font-size: 3rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .price-amount span { font-size: 1rem; color: var(--text-muted); }
+    .price-period { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 24px; }
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .price-features li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--text-muted); }
+    .price-features li.included { color: var(--text); }
+    .price-features li.included::before { content: '✓'; color: var(--cyan); font-family: var(--font-mono); }
+    .price-features li:not(.included)::before { content: '×'; color: var(--text-muted); opacity: 0.4; font-family: var(--font-mono); }
+
+    @media (max-width: 1024px) { .solution-card { grid-template-columns: 1fr; } .solution-card:nth-child(even) { direction: ltr; } .pricing-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="section-label animate-left">Use Cases</div>
+    <h1 class="section-title animate-up d1">Solutions for <span class="accent">Every</span> <span class="accent-red">Industry</span></h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;max-width:560px;" class="animate-up d2">
+      Whether you're verifying academic credentials, legal contracts, or medical records — ProofChain scales to your industry's needs.
+    </p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Industry filter tabs -->
+    <div class="industry-tabs reveal">
+      <div class="industry-tab active">All Industries</div>
+      <div class="industry-tab">🎓 Education</div>
+      <div class="industry-tab">⚖ Legal</div>
+      <div class="industry-tab">🏥 Healthcare</div>
+      <div class="industry-tab">🏛 Government</div>
+      <div class="industry-tab">💼 Finance</div>
+      <div class="industry-tab">🏠 Real Estate</div>
+    </div>
+
+    <!-- Solutions -->
+    <div class="solution-card reveal">
+      <div class="solution-content">
+        <div class="solution-industry">🎓 Education</div>
+        <div class="solution-title">Credential Verification</div>
+        <p class="solution-desc">Universities and institutions anchor diplomas, transcripts, and certificates on-chain. Employers verify authenticity instantly — no phone calls, no delays.</p>
+        <ul class="solution-features">
+          <li>Instant diploma verification for employers</li>
+          <li>Tamper-proof transcripts & grade records</li>
+          <li>Bulk issuance API for institutions</li>
+          <li>Student-controlled privacy settings</li>
+        </ul>
+        <a href="upload.html" class="btn btn-cyan" style="font-size:0.7rem;">Issue Credentials →</a>
+      </div>
+      <div class="solution-visual">🎓</div>
+    </div>
+
+    <div class="solution-card reveal d1">
+      <div class="solution-content">
+        <div class="solution-industry">⚖ Legal</div>
+        <div class="solution-title">Contract Integrity</div>
+        <p class="solution-desc">Legal contracts anchored on-chain create an irrefutable record of the original signed version. Any modification is immediately detectable in court.</p>
+        <ul class="solution-features">
+          <li>Timestamped original document proof</li>
+          <li>Multi-party signature verification</li>
+          <li>Chain-of-custody audit trail</li>
+          <li>Court-admissible certificate export</li>
+        </ul>
+        <a href="upload.html" class="btn btn-cyan" style="font-size:0.7rem;">Protect Contracts →</a>
+      </div>
+      <div class="solution-visual">⚖</div>
+    </div>
+
+    <div class="solution-card reveal d2">
+      <div class="solution-content">
+        <div class="solution-industry">🏥 Healthcare</div>
+        <div class="solution-title">Medical Record Security</div>
+        <p class="solution-desc">Patient records, prescriptions, and lab results anchored to the blockchain ensure tamper-free medical history — even across provider transitions.</p>
+        <ul class="solution-features">
+          <li>HIPAA-compliant private anchoring</li>
+          <li>Prescription forgery prevention</li>
+          <li>Cross-hospital record verification</li>
+          <li>Patient consent immutability</li>
+        </ul>
+        <a href="upload.html" class="btn btn-cyan" style="font-size:0.7rem;">Secure Records →</a>
+      </div>
+      <div class="solution-visual">🏥</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label reveal">Pricing</div>
+    <h2 class="section-title reveal d1">Simple, <span class="accent">Transparent</span> Plans</h2>
+    <p style="color:var(--text-muted);max-width:480px;margin-bottom:60px;" class="reveal d2">No hidden fees. Pay only for what you anchor.</p>
+
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-plan">Starter</div>
+        <div class="price-amount">$0<span>/mo</span></div>
+        <div class="price-period">Forever free</div>
+        <ul class="price-features">
+          <li class="included">10 document anchors / month</li>
+          <li class="included">Basic verification</li>
+          <li class="included">Polygon network</li>
+          <li>Audit trail</li>
+          <li>API access</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="login.html" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:0.7rem;">Get Started</a>
+      </div>
+
+      <div class="price-card featured reveal d1">
+        <div class="featured-badge">POPULAR</div>
+        <div class="price-plan">Pro</div>
+        <div class="price-amount" style="color:var(--cyan);">$49<span>/mo</span></div>
+        <div class="price-period">Billed annually</div>
+        <ul class="price-features">
+          <li class="included">500 document anchors / month</li>
+          <li class="included">Full verification history</li>
+          <li class="included">Multi-chain support</li>
+          <li class="included">Audit trail + export</li>
+          <li class="included">REST API access</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.7rem;">Start Pro</a>
+      </div>
+
+      <div class="price-card reveal d2">
+        <div class="price-plan">Enterprise</div>
+        <div class="price-amount">Custom</div>
+        <div class="price-period">Contact for pricing</div>
+        <ul class="price-features">
+          <li class="included">Unlimited anchors</li>
+          <li class="included">Private chain deployment</li>
+          <li class="included">All networks</li>
+          <li class="included">Compliance suite</li>
+          <li class="included">Full API + SDK</li>
+          <li class="included">Dedicated support SLA</li>
+        </ul>
+        <a href="about.html" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:0.7rem;">Contact Sales →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="verify.html">Verify</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+document.querySelectorAll('.industry-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.industry-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

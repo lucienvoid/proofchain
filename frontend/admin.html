@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero { padding:120px 0 50px; position:relative; overflow:hidden; background:var(--bg2); border-bottom:1px solid var(--border-red); }
+    .page-hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 60% 100% at 80% 50%, rgba(255,34,68,0.07) 0%, transparent 60%); }
+
+    .admin-layout { display: grid; grid-template-columns: 240px 1fr; gap: 0; min-height: 70vh; }
+
+    /* Sidebar */
+    .admin-sidebar {
+      background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-section-label {
+      font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted);
+      letter-spacing: 3px; padding: 0 20px; margin-bottom: 8px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px; cursor: pointer; transition: all 0.2s;
+      font-size: 0.85rem; color: var(--text-muted); border-left: 2px solid transparent;
+    }
+    .sidebar-item:hover { background: var(--cyan-dim); color: var(--text); }
+    .sidebar-item.active { background: var(--cyan-dim); color: var(--cyan); border-left-color: var(--cyan); }
+    .sidebar-item.danger { color: var(--red); }
+    .sidebar-item.danger:hover { background: var(--red-dim); }
+    .sidebar-icon { width: 18px; text-align: center; }
+    .sidebar-count {
+      margin-left: auto; font-family: var(--font-mono); font-size: 0.6rem;
+      background: var(--red-dim); color: var(--red); border: 1px solid var(--border-red);
+      border-radius: 10px; padding: 2px 6px;
+    }
+
+    /* Main admin area */
+    .admin-main { padding: 32px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .admin-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px; position: relative;
+    }
+    .admin-stat::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+    .admin-stat-n { font-family: var(--font-display); font-size: 1.8rem; font-weight: 900; color: var(--red); }
+    .admin-stat-l { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted); letter-spacing: 2px; margin-top: 4px; }
+
+    /* Alerts */
+    .alert-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; border-left: 2px solid var(--red);
+      background: var(--red-dim); border-radius: 0 6px 6px 0;
+      margin-bottom: 12px;
+    }
+    .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .alert-title { font-size: 0.85rem; margin-bottom: 2px; }
+    .alert-sub { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+    .alert-actions { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* User table */
+    .user-actions { display: flex; gap: 6px; }
+
+    /* Tabs */
+    .admin-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .admin-tab {
+      padding: 10px 20px; cursor: pointer; font-family: var(--font-mono);
+      font-size: 0.7rem; letter-spacing: 2px; color: var(--text-muted);
+      border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
+    }
+    .admin-tab.active { color: var(--red); border-bottom-color: var(--red); }
+    .admin-tab:hover { color: var(--text); }
+
+    @media (max-width: 900px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display: none; } .admin-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="section-label animate-left">Restricted Access</div>
+      <span class="badge badge-red animate-left d1">Admin Only</span>
+    </div>
+    <h1 class="section-title animate-up d1">Admin <span class="accent-red">Control Center</span></h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;" class="animate-up d2">
+      Manage users, review flagged documents, and monitor system health.
+    </p>
+  </div>
+</div>
+
+<div style="background:var(--bg);">
+  <div class="container" style="padding:0;">
+    <div class="admin-layout">
+
+      <!-- Sidebar -->
+      <div class="admin-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Overview</div>
+          <div class="sidebar-item active"><span class="sidebar-icon">⊞</span> Dashboard</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📊</span> Analytics</div>
+          <div class="sidebar-item"><span class="sidebar-icon">⛓</span> Chain Monitor</div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">Management</div>
+          <div class="sidebar-item"><span class="sidebar-icon">👥</span> Users</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📄</span> Documents</div>
+          <div class="sidebar-item"><span class="sidebar-icon">🔑</span> API Keys</div>
+          <div class="sidebar-item"><span class="sidebar-icon">⚠️</span> Alerts <span class="sidebar-count">3</span></div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-label">System</div>
+          <div class="sidebar-item"><span class="sidebar-icon">⚙</span> Settings</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📜</span> Audit Logs</div>
+          <div class="sidebar-item danger"><span class="sidebar-icon">🚪</span> Logout</div>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div class="admin-main">
+
+        <!-- Stats -->
+        <div class="admin-grid reveal">
+          <div class="admin-stat">
+            <div class="admin-stat-n" data-count="1247">0</div>
+            <div class="admin-stat-l">Total Users</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-n" data-count="124580">0</div>
+            <div class="admin-stat-l">Docs Anchored</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-n">3</div>
+            <div class="admin-stat-l">Active Alerts</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs reveal">
+          <div class="admin-tab active">⚠ Alerts</div>
+          <div class="admin-tab">👥 Users</div>
+          <div class="admin-tab">📄 Documents</div>
+          <div class="admin-tab">📜 Audit Log</div>
+        </div>
+
+        <!-- Alerts panel -->
+        <div class="reveal d1">
+          <div class="alert-item">
+            <div class="alert-icon">🚫</div>
+            <div>
+              <div class="alert-title">Tamper Detected — LandDeed_Block7.jpg</div>
+              <div class="alert-sub">Submitted by user ID 4821 · 3h ago · Hash mismatch on verification</div>
+            </div>
+            <div class="alert-actions">
+              <button class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">Investigate</button>
+              <button class="btn btn-primary" style="font-size:0.6rem;padding:4px 10px;">Flag User</button>
+            </div>
+          </div>
+
+          <div class="alert-item">
+            <div class="alert-icon">⚡</div>
+            <div>
+              <div class="alert-title">High Volume Upload — User #9012</div>
+              <div class="alert-sub">48 uploads in 10 minutes · Rate limit threshold exceeded</div>
+            </div>
+            <div class="alert-actions">
+              <button class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View User</button>
+              <button class="btn btn-primary" style="font-size:0.6rem;padding:4px 10px;">Throttle</button>
+            </div>
+          </div>
+
+          <div class="alert-item">
+            <div class="alert-icon">🔑</div>
+            <div>
+              <div class="alert-title">API Key Rotation Required</div>
+              <div class="alert-sub">Key pc_prod_2023_xxxxx expires in 3 days</div>
+            </div>
+            <div class="alert-actions">
+              <button class="btn btn-cyan" style="font-size:0.6rem;padding:4px 10px;">Rotate Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- User table -->
+        <div class="divider reveal"></div>
+        <div class="panel reveal d2">
+          <div class="panel-header">
+            <div class="panel-title">Recent Users</div>
+            <button class="btn btn-ghost" style="font-size:0.65rem;padding:7px 14px;">+ Invite User</button>
+          </div>
+          <div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Docs</th>
+                  <th>Joined</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>priya.nair@iit.ac.in</td>
+                  <td><span class="badge badge-red">Admin</span></td>
+                  <td>847</td>
+                  <td>Jan 2023</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><span class="status-dot online"></span> Active</div></td>
+                  <td><div class="user-actions"><button class="btn btn-ghost" style="font-size:0.6rem;padding:4px 8px;">Edit</button></div></td>
+                </tr>
+                <tr>
+                  <td>riya.sharma@lawfirm.in</td>
+                  <td><span class="badge badge-cyan">Pro</span></td>
+                  <td>124</td>
+                  <td>Mar 2024</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><span class="status-dot online"></span> Active</div></td>
+                  <td><div class="user-actions"><button class="btn btn-ghost" style="font-size:0.6rem;padding:4px 8px;">Edit</button></div></td>
+                </tr>
+                <tr>
+                  <td>user4821@gmail.com</td>
+                  <td><span style="color:var(--text-muted);font-size:0.8rem;">Free</span></td>
+                  <td>3</td>
+                  <td>Nov 2024</td>
+                  <td><div style="display:flex;align-items:center;gap:6px;"><span class="status-dot pending"></span> Flagged</div></td>
+                  <td><div class="user-actions"><button class="btn btn-ghost" style="font-size:0.6rem;padding:4px 8px;">Edit</button><button class="btn btn-primary" style="font-size:0.6rem;padding:4px 8px;">Suspend</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- System health -->
+        <div class="divider reveal"></div>
+        <div class="reveal d3">
+          <div style="font-family:var(--font-display);font-size:0.85rem;letter-spacing:2px;margin-bottom:20px;">System Health</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div [data-progress="97"]>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.85rem;color:var(--text-muted);">API Uptime</span>
+                <span style="font-family:var(--font-mono);color:#00ff88;font-size:0.8rem;">97%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:97%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.85rem;color:var(--text-muted);">Chain Sync</span>
+                <span style="font-family:var(--font-mono);color:var(--cyan);font-size:0.8rem;">100%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="font-size:0.85rem;color:var(--text-muted);">Storage Used</span>
+                <span style="font-family:var(--font-mono);color:var(--red);font-size:0.8rem;">68%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:68%;background:linear-gradient(90deg,var(--red),rgba(255,34,68,0.3));"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol — Admin Console</div>
+      <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);">
+        <span class="status-dot online" style="margin-right:6px;"></span>All systems operational
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+document.querySelectorAll('.sidebar-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

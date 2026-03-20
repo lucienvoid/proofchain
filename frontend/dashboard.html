@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero {
+      padding: 120px 0 60px;
+      position: relative; overflow: hidden;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 100% at 80% 50%, rgba(0,229,255,0.05) 0%, transparent 60%);
+    }
+    .grid-pattern { position: absolute; inset: 0; }
+
+    /* Stats row */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px; position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+    }
+    .stat-card.red::after { background: linear-gradient(90deg, var(--red), transparent); }
+    .stat-icon { font-size: 1.5rem; margin-bottom: 12px; }
+    .stat-num {
+      font-family: var(--font-display); font-size: 2rem; font-weight: 900;
+      color: var(--cyan); line-height: 1;
+    }
+    .stat-card.red .stat-num { color: var(--red); }
+    .stat-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; margin-top: 4px; }
+    .stat-change { font-size: 0.8rem; color: #00ff88; margin-top: 8px; }
+
+    /* Main layout */
+    .dash-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+
+    /* Table section */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 2px;
+    }
+    .panel-body { padding: 0; }
+
+    /* Activity feed */
+    .activity-feed { display: flex; flex-direction: column; }
+    .activity-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 16px 20px; border-bottom: 1px solid rgba(0,229,255,0.05);
+      transition: background 0.2s;
+    }
+    .activity-item:hover { background: var(--cyan-dim); }
+    .activity-icon {
+      width: 32px; height: 32px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; flex-shrink: 0;
+    }
+    .activity-icon.upload { background: rgba(0,229,255,0.1); }
+    .activity-icon.verify { background: rgba(0,255,136,0.1); }
+    .activity-icon.fail { background: var(--red-dim); }
+    .activity-text { flex: 1; min-width: 0; }
+    .activity-title { font-size: 0.85rem; margin-bottom: 2px; }
+    .activity-sub { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+    .activity-time { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); flex-shrink: 0; }
+
+    /* Chart placeholder */
+    .chart-area {
+      padding: 24px; height: 200px; display: flex; align-items: flex-end;
+      gap: 8px; border-bottom: 1px solid var(--border);
+    }
+    .bar {
+      flex: 1; background: linear-gradient(180deg, var(--cyan), rgba(0,229,255,0.2));
+      border-radius: 3px 3px 0 0; position: relative; min-height: 10px;
+      transition: opacity 0.2s; cursor: default;
+    }
+    .bar:hover { opacity: 0.8; }
+    .bar.red { background: linear-gradient(180deg, var(--red), rgba(255,34,68,0.2)); }
+    .chart-labels { display: flex; gap: 8px; padding: 8px 24px; }
+    .chart-label { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted); }
+
+    /* Hash display */
+    .hash-display {
+      font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .doc-status { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
+
+    @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .dash-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<!-- ── PAGE HERO ─────────────────── -->
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="section-label animate-left">My Workspace</div>
+    <h1 class="section-title animate-up d1">
+      Document <span class="accent">Dashboard</span>
+    </h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;" class="animate-up d2">
+      Track uploads, verifications, and blockchain anchors in real time.
+    </p>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ──────────────── -->
+<section class="section" style="padding-top:40px;">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-icon">📄</div>
+        <div class="stat-num" data-count="247">0</div>
+        <div class="stat-label">Total Documents</div>
+        <div class="stat-change">↑ 12 this week</div>
+      </div>
+      <div class="stat-card reveal d1">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num" data-count="1843">0</div>
+        <div class="stat-label">Verifications Run</div>
+        <div class="stat-change">↑ 234 today</div>
+      </div>
+      <div class="stat-card red reveal d2">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-num">3</div>
+        <div class="stat-label">Failed Checks</div>
+        <div class="stat-change" style="color:var(--red);">↑ 1 today</div>
+      </div>
+      <div class="stat-card reveal d3">
+        <div class="stat-icon">⛓</div>
+        <div class="stat-num" data-count="231">0</div>
+        <div class="stat-label">On-Chain Anchors</div>
+        <div class="stat-change">↑ 8 pending</div>
+      </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="dash-layout">
+
+      <!-- Left: Documents table -->
+      <div>
+        <div class="panel reveal">
+          <div class="panel-header">
+            <div class="panel-title">Recent Documents</div>
+            <div style="display:flex;gap:8px;">
+              <a href="upload.html" class="btn btn-cyan" style="font-size:0.65rem;padding:7px 14px;">+ Upload</a>
+              <button class="btn btn-ghost" style="font-size:0.65rem;padding:7px 14px;">Filter</button>
+            </div>
+          </div>
+          <div class="panel-body scan-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Hash (SHA-3)</th>
+                  <th>Status</th>
+                  <th>Anchored</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span style="font-size:0.9rem;">📄</span> Contract_Q4_2025.pdf</td>
+                  <td><div class="hash-display">0x3f8a…c92d</div></td>
+                  <td><div class="doc-status"><span class="status-dot verified"></span> Verified</div></td>
+                  <td>2h ago</td>
+                  <td><a href="verify.html" class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View</a></td>
+                </tr>
+                <tr>
+                  <td><span style="font-size:0.9rem;">📑</span> Diploma_Riya_Sharma.pdf</td>
+                  <td><div class="hash-display">0xa1b2…e44f</div></td>
+                  <td><div class="doc-status"><span class="status-dot verified"></span> Verified</div></td>
+                  <td>5h ago</td>
+                  <td><a href="verify.html" class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View</a></td>
+                </tr>
+                <tr>
+                  <td><span style="font-size:0.9rem;">🖼</span> LandDeed_Block7.jpg</td>
+                  <td><div class="hash-display">0xd9c1…7b2a</div></td>
+                  <td><div class="doc-status"><span class="status-dot pending"></span> Failed</div></td>
+                  <td>1d ago</td>
+                  <td><a href="verify.html" class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View</a></td>
+                </tr>
+                <tr>
+                  <td><span style="font-size:0.9rem;">📄</span> NDA_TechCorp_2025.docx</td>
+                  <td><div class="hash-display">0x5e4f…9c1b</div></td>
+                  <td><div class="doc-status"><span class="status-dot online"></span> Pending</div></td>
+                  <td>2d ago</td>
+                  <td><a href="verify.html" class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View</a></td>
+                </tr>
+                <tr>
+                  <td><span style="font-size:0.9rem;">📋</span> Invoice_INV-9821.pdf</td>
+                  <td><div class="hash-display">0x7f3c…4a8e</div></td>
+                  <td><div class="doc-status"><span class="status-dot verified"></span> Verified</div></td>
+                  <td>3d ago</td>
+                  <td><a href="verify.html" class="btn btn-ghost" style="font-size:0.6rem;padding:4px 10px;">View</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="panel reveal" style="margin-top:24px;">
+          <div class="panel-header">
+            <div class="panel-title">Verifications — Last 7 Days</div>
+            <span class="badge badge-cyan">Live</span>
+          </div>
+          <div class="chart-area">
+            <div class="bar" style="height:60%;"></div>
+            <div class="bar" style="height:80%;" ></div>
+            <div class="bar red" style="height:30%;"></div>
+            <div class="bar" style="height:90%;"></div>
+            <div class="bar" style="height:55%;"></div>
+            <div class="bar red" style="height:20%;"></div>
+            <div class="bar" style="height:100%;"></div>
+          </div>
+          <div class="chart-labels">
+            <div class="chart-label">Mon</div>
+            <div class="chart-label">Tue</div>
+            <div class="chart-label">Wed</div>
+            <div class="chart-label">Thu</div>
+            <div class="chart-label">Fri</div>
+            <div class="chart-label">Sat</div>
+            <div class="chart-label">Sun</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Activity + Quick Actions -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <div class="panel reveal d1">
+          <div class="panel-header">
+            <div class="panel-title">Activity Feed</div>
+            <span class="badge badge-cyan">Live</span>
+          </div>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-icon upload">⬆</div>
+              <div class="activity-text">
+                <div class="activity-title">Document Uploaded</div>
+                <div class="activity-sub">Contract_Q4_2025.pdf</div>
+              </div>
+              <div class="activity-time">2m ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon verify">✦</div>
+              <div class="activity-text">
+                <div class="activity-title">Verification Passed</div>
+                <div class="activity-sub">Diploma_Riya_Sharma.pdf</div>
+              </div>
+              <div class="activity-time">14m ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon fail">⚠</div>
+              <div class="activity-text">
+                <div class="activity-title">Tamper Detected</div>
+                <div class="activity-sub">LandDeed_Block7.jpg</div>
+              </div>
+              <div class="activity-time">1h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon upload">⬆</div>
+              <div class="activity-text">
+                <div class="activity-title">Anchor Confirmed</div>
+                <div class="activity-sub">Block #20481923</div>
+              </div>
+              <div class="activity-time">2h ago</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon verify">✦</div>
+              <div class="activity-text">
+                <div class="activity-title">Verification Passed</div>
+                <div class="activity-sub">Invoice_INV-9821.pdf</div>
+              </div>
+              <div class="activity-time">3h ago</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel reveal d2">
+          <div class="panel-header"><div class="panel-title">Quick Actions</div></div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:10px;">
+            <a href="upload.html" class="btn btn-primary" style="width:100%;justify-content:center;">⬆ Upload New Document</a>
+            <a href="verify.html" class="btn btn-cyan" style="width:100%;justify-content:center;">✦ Verify a Document</a>
+            <a href="admin.html" class="btn btn-ghost" style="width:100%;justify-content:center;">⊞ Admin Panel</a>
+          </div>
+        </div>
+
+        <div class="panel reveal d3">
+          <div class="panel-header"><div class="panel-title">Chain Status</div></div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Network</span>
+              <span class="badge badge-cyan">Polygon</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Gas Price</span>
+              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--cyan);">12 gwei</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Block Height</span>
+              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--cyan);">#52,841,029</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Node Status</span>
+              <div><span class="status-dot online"></span> <span style="font-size:0.8rem;color:#00ff88;margin-left:4px;">Synced</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="upload.html">Upload</a></li>
+        <li><a href="verify.html">Verify</a></li>
+      </ul>
+      <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);">
+        <span class="status-dot online" style="margin-right:6px;"></span>All systems operational
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

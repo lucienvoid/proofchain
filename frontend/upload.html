@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Document — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero { padding:120px 0 60px; position:relative; overflow:hidden; background:var(--bg2); border-bottom:1px solid var(--border); }
+    .page-hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 60% 100% at 20% 50%, rgba(255,34,68,0.05) 0%, transparent 60%); }
+
+    .upload-layout { display:grid; grid-template-columns:1fr 380px; gap:32px; }
+
+    /* Drop zone */
+    .drop-zone {
+      background: var(--surface); border: 2px dashed rgba(0,229,255,0.25);
+      border-radius: 12px; padding: 80px 40px;
+      text-align: center; cursor: pointer;
+      transition: all 0.3s; position: relative; overflow: hidden;
+      min-height: 320px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+    }
+    .drop-zone::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(0,229,255,0.03) 0%, transparent 70%);
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--cyan);
+      background: rgba(0,229,255,0.04);
+      box-shadow: inset 0 0 60px rgba(0,229,255,0.04), var(--glow-cyan);
+    }
+    .drop-zone:hover .drop-icon { transform: translateY(-8px); color: var(--cyan); }
+    .drop-icon {
+      font-size: 3.5rem; transition: all 0.4s;
+      filter: drop-shadow(0 0 20px rgba(0,229,255,0.3));
+    }
+    .drop-title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 2px; }
+    .drop-sub { color: var(--text-muted); font-size: 0.9rem; }
+    .drop-formats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .format-tag {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 4px; padding: 3px 8px; color: var(--text-muted);
+    }
+    #file-input { display: none; }
+
+    /* Upload progress */
+    .upload-progress {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px; display: none;
+    }
+    .upload-progress.show { display: block; }
+    .progress-file { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .progress-file-icon { font-size: 1.5rem; }
+    .progress-file-info { flex: 1; }
+    .progress-file-name { font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 1px; }
+    .progress-file-size { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+    .progress-steps { display: flex; flex-direction: column; gap: 12px; }
+    .progress-step { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--text-muted); }
+    .progress-step.done { color: var(--text); }
+    .progress-step.active { color: var(--cyan); }
+    .progress-step-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; flex-shrink: 0;
+    }
+    .progress-step.done .progress-step-icon { background: rgba(0,255,136,0.1); border-color: #00ff88; color: #00ff88; }
+    .progress-step.active .progress-step-icon { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); animation: pulse-glow 1.5s infinite; }
+
+    /* Options panel */
+    .options-panel { display: flex; flex-direction: column; gap: 20px; }
+    .option-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px;
+    }
+    .option-card-title { font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 16px; color: var(--cyan); }
+    .option-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,229,255,0.06); }
+    .option-row:last-child { border-bottom: none; }
+    .option-label { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* Hash preview */
+    .hash-preview {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px; color: var(--cyan);
+      word-break: break-all; line-height: 1.8;
+      min-height: 60px;
+    }
+
+    @media (max-width: 1024px) { .upload-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="section-label animate-left">Secure Upload</div>
+    <h1 class="section-title animate-up d1">Upload <span class="accent">Document</span></h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;max-width:500px;" class="animate-up d2">
+      Your file is hashed client-side — we never see your content. Only the fingerprint goes on-chain.
+    </p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:40px;">
+  <div class="container">
+    <div class="upload-layout">
+
+      <!-- Left: Drop zone + Progress -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <div class="drop-zone reveal" id="drop-zone" onclick="document.getElementById('file-input').click()">
+          <div class="corner-tl"></div>
+          <div class="corner-br"></div>
+          <div class="drop-icon">📤</div>
+          <div class="drop-title">Drop Your Document Here</div>
+          <p class="drop-sub">or click to browse files</p>
+          <div class="drop-formats">
+            <span class="format-tag">PDF</span>
+            <span class="format-tag">DOCX</span>
+            <span class="format-tag">PNG</span>
+            <span class="format-tag">JPG</span>
+            <span class="format-tag">XLSX</span>
+            <span class="format-tag">TXT</span>
+          </div>
+          <p style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);">Max size: 50MB · Hashed locally</p>
+        </div>
+        <input type="file" id="file-input" accept=".pdf,.docx,.png,.jpg,.jpeg,.xlsx,.txt">
+
+        <!-- Progress steps (shown after file selected) -->
+        <div class="upload-progress reveal d1" id="upload-progress">
+          <div class="progress-file">
+            <div class="progress-file-icon" id="prog-icon">📄</div>
+            <div class="progress-file-info">
+              <div class="progress-file-name" id="prog-name">document.pdf</div>
+              <div class="progress-file-size" id="prog-size">2.4 MB</div>
+            </div>
+            <button class="btn btn-ghost" style="font-size:0.65rem;padding:5px 12px;" onclick="resetUpload()">✕ Clear</button>
+          </div>
+          <div class="divider" style="margin:16px 0;"></div>
+          <div class="progress-steps" id="progress-steps">
+            <div class="progress-step" id="step-hash">
+              <div class="progress-step-icon">1</div>
+              Computing SHA-3 Hash…
+            </div>
+            <div class="progress-step" id="step-anchor">
+              <div class="progress-step-icon">2</div>
+              Anchoring to Blockchain
+            </div>
+            <div class="progress-step" id="step-cert">
+              <div class="progress-step-icon">3</div>
+              Generating Certificate
+            </div>
+          </div>
+          <div class="divider" style="margin:16px 0;"></div>
+          <div style="margin-bottom:8px;">
+            <div class="form-label">Computed Hash</div>
+            <div class="hash-preview" id="hash-display">Waiting for file…</div>
+          </div>
+          <button class="btn btn-primary" id="anchor-btn" style="width:100%;justify-content:center;margin-top:16px;display:none;" onclick="anchorDoc()">
+            ⛓ Anchor to Blockchain
+          </button>
+        </div>
+
+        <!-- Success state -->
+        <div id="success-card" style="display:none;" class="reveal">
+          <div class="panel" style="border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.03);">
+            <div style="padding:32px;text-align:center;">
+              <div style="font-size:3rem;margin-bottom:16px;">✅</div>
+              <h3 style="font-family:var(--font-display);letter-spacing:2px;margin-bottom:8px;color:#00ff88;">Document Anchored!</h3>
+              <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">Your document is now permanently on-chain.</p>
+              <div class="hash-preview" id="success-hash" style="margin-bottom:20px;text-align:left;"></div>
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="verify.html" class="btn btn-cyan">✦ Verify Now</a>
+                <a href="dashboard.html" class="btn btn-ghost">View Dashboard</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Options -->
+      <div class="options-panel">
+
+        <div class="option-card reveal">
+          <div class="option-card-title">Upload Options</div>
+          <div class="option-row">
+            <span class="option-label">Private document</span>
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Auto-anchor to chain</span>
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Email notification</span>
+            <label class="toggle">
+              <input type="checkbox">
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            </label>
+          </div>
+          <div class="option-row">
+            <span class="option-label">Generate QR certificate</span>
+            <label class="toggle">
+              <input type="checkbox" checked>
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="option-card reveal d1">
+          <div class="option-card-title">Chain Selection</div>
+          <div class="form-group">
+            <label class="form-label">Target Network</label>
+            <select class="form-select">
+              <option>Polygon (Recommended)</option>
+              <option>Ethereum Mainnet</option>
+              <option>Arbitrum One</option>
+              <option>Base</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="font-size:0.8rem;color:var(--text-muted);">Est. gas fee</span>
+            <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--cyan);">~$0.004</span>
+          </div>
+        </div>
+
+        <div class="option-card reveal d2">
+          <div class="option-card-title">Add Metadata</div>
+          <div class="form-group">
+            <label class="form-label">Document Title</label>
+            <input type="text" class="form-input" placeholder="e.g. Employment Contract 2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags</label>
+            <input type="text" class="form-input" placeholder="legal, contract, Q4…">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Notes (optional)</label>
+            <textarea class="form-textarea" style="min-height:70px;" placeholder="Internal reference…"></textarea>
+          </div>
+        </div>
+
+        <div class="option-card reveal d3" style="background:var(--cyan-dim);border-color:rgba(0,229,255,0.2);">
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <span style="font-size:1.4rem;">🔒</span>
+            <div>
+              <div style="font-family:var(--font-display);font-size:0.75rem;letter-spacing:1px;margin-bottom:6px;">Privacy First</div>
+              <p style="color:var(--text-muted);font-size:0.8rem;line-height:1.6;">Hashing happens entirely in your browser. ProofChain never receives your file — only its cryptographic fingerprint.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="verify.html">Verify</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+// Drag events
+['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('dragover'); }));
+['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('dragover'); }));
+dropZone.addEventListener('drop', ev => handleFile(ev.dataTransfer.files[0]));
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+async function handleFile(file) {
+  if (!file) return;
+  document.getElementById('upload-progress').classList.add('show');
+  document.getElementById('prog-name').textContent = file.name;
+  document.getElementById('prog-size').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
+  // Step 1: Hash
+  setStep('step-hash', 'active');
+  await delay(800);
+  const hash = await computeHash(file);
+  setStep('step-hash', 'done', '✓');
+  document.getElementById('hash-display').textContent = hash;
+
+  // Step 2: Anchor simulation
+  setStep('step-anchor', 'active');
+  await delay(1200);
+  setStep('step-anchor', 'done', '✓');
+
+  // Step 3: Certificate
+  setStep('step-cert', 'active');
+  await delay(600);
+  setStep('step-cert', 'done', '✓');
+
+  document.getElementById('anchor-btn').style.display = 'flex';
+}
+
+function setStep(id, state, icon) {
+  const el = document.getElementById(id);
+  el.classList.remove('active','done');
+  el.classList.add(state);
+  if (icon) el.querySelector('.progress-step-icon').textContent = icon;
+}
+
+async function computeHash(file) {
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return '0x' + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function anchorDoc() {
+  const hash = document.getElementById('hash-display').textContent;
+  document.getElementById('upload-progress').style.display = 'none';
+  document.getElementById('success-card').style.display = 'block';
+  document.getElementById('success-hash').textContent = hash;
+}
+
+function resetUpload() {
+  document.getElementById('upload-progress').classList.remove('show');
+  document.getElementById('anchor-btn').style.display = 'none';
+  document.getElementById('hash-display').textContent = 'Waiting for file…';
+  ['step-hash','step-anchor','step-cert'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    el.querySelector('.progress-step-icon').textContent = id === 'step-hash' ? '1' : id === 'step-anchor' ? '2' : '3';
+  });
+  fileInput.value = '';
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>

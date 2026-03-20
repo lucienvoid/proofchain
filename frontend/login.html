@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+
+    .login-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 80% 20%, rgba(255,34,68,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 20% 80%, rgba(0,229,255,0.06) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .login-card {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 440px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 48px 40px;
+      animation: fadeInUp 0.8s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .login-logo {
+      display: flex; align-items: center; gap: 12px;
+      justify-content: center; margin-bottom: 40px;
+    }
+    .login-logo-icon {
+      width: 48px; height: 48px; border: 1.5px solid var(--cyan);
+      border-radius: 10px; display: grid; place-items: center;
+      box-shadow: var(--glow-cyan);
+    }
+    .login-logo-icon svg { color: var(--cyan); }
+    .login-logo-text { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: 2px; }
+    .login-logo-text span { color: var(--cyan); }
+
+    .login-title { font-family: var(--font-display); font-size: 1rem; letter-spacing: 3px; text-align: center; margin-bottom: 8px; }
+    .login-sub { color: var(--text-muted); text-align: center; font-size: 0.85rem; margin-bottom: 32px; }
+
+    .divider-text {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: var(--text-muted); font-size: 0.75rem;
+    }
+    .divider-text::before, .divider-text::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    .web3-btn {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; padding: 12px 20px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-family: var(--font-body);
+      font-size: 0.9rem; cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+    }
+    .web3-btn:hover { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+    .web3-btn-icon { font-size: 1.2rem; }
+    .web3-btn-text { flex: 1; text-align: left; }
+    .web3-btn-arrow { opacity: 0.4; }
+
+    .login-footer { text-align: center; margin-top: 24px; font-size: 0.8rem; color: var(--text-muted); }
+    .login-footer a { color: var(--cyan); text-decoration: none; }
+
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+      animation: scanLine 4s linear infinite;
+      pointer-events: none; border-radius: 12px;
+    }
+
+    /* Corner decorations */
+    .login-card .corner-tl { width: 20px; height: 20px; }
+    .login-card .corner-br { width: 20px; height: 20px; border-color: var(--red); box-shadow: 2px 2px 8px rgba(255,34,68,0.3); }
+
+    .remember-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 20px; }
+    .remember-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
+    .forgot-link { font-size: 0.8rem; color: var(--cyan); text-decoration: none; transition: opacity 0.2s; }
+    .forgot-link:hover { opacity: 0.7; }
+
+    .error-msg { background: var(--red-dim); border: 1px solid var(--border-red); border-radius: 6px; padding: 10px 14px; font-size: 0.85rem; color: var(--red); margin-bottom: 16px; display: none; }
+    .error-msg.show { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="login-bg"></div>
+<div class="grid-pattern" style="position:fixed;inset:0;z-index:1;opacity:0.5;"></div>
+
+<div class="login-card scan-container">
+  <div class="scan-line"></div>
+  <div class="corner-tl"></div>
+  <div class="corner-br"></div>
+
+  <div class="login-logo">
+    <div class="login-logo-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <span class="login-logo-text">Proof<span>Chain</span></span>
+  </div>
+
+  <div class="login-title">Access Portal</div>
+  <p class="login-sub">Sign in to manage your verified documents</p>
+
+  <div class="error-msg" id="err-msg">Invalid credentials. Please try again.</div>
+
+  <div class="form-group">
+    <label class="form-label">Email Address</label>
+    <input type="email" class="form-input" id="login-email" placeholder="you@organization.com">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Password</label>
+    <input type="password" class="form-input" id="login-pass" placeholder="••••••••••">
+  </div>
+
+  <div class="remember-row">
+    <label class="remember-label">
+      <input type="checkbox" style="accent-color:var(--cyan);"> Remember me
+    </label>
+    <a href="#" class="forgot-link">Forgot password?</a>
+  </div>
+
+  <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.75rem;padding:14px;" onclick="doLogin()">
+    → Sign In
+  </button>
+
+  <div class="divider-text">or continue with</div>
+
+  <button class="web3-btn" onclick="connectWallet()">
+    <span class="web3-btn-icon">🦊</span>
+    <span class="web3-btn-text">MetaMask</span>
+    <span class="web3-btn-arrow">→</span>
+  </button>
+  <button class="web3-btn">
+    <span class="web3-btn-icon">🔵</span>
+    <span class="web3-btn-text">WalletConnect</span>
+    <span class="web3-btn-arrow">→</span>
+  </button>
+  <button class="web3-btn">
+    <span class="web3-btn-icon">💎</span>
+    <span class="web3-btn-text">Coinbase Wallet</span>
+    <span class="web3-btn-arrow">→</span>
+  </button>
+
+  <div class="login-footer">
+    Don't have an account? <a href="index.html">Request Access →</a>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { document.getElementById('err-msg').classList.add('show'); return; }
+  // Demo: go to dashboard
+  window.location.href = 'dashboard.html';
+}
+function connectWallet() { alert('Web3 wallet connection — integrate with ethers.js or wagmi.'); }
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

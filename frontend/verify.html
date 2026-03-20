@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Document — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero { padding:120px 0 60px; position:relative; overflow:hidden; background:var(--bg2); border-bottom:1px solid var(--border); }
+    .page-hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 60% 100% at 80% 40%, rgba(0,229,255,0.06) 0%, transparent 60%); }
+
+    .verify-layout { display:grid; grid-template-columns:1fr 380px; gap:32px; }
+
+    /* Verify input area */
+    .verify-main { display: flex; flex-direction: column; gap: 24px; }
+
+    .verify-tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+    .verify-tab {
+      flex: 1; padding: 10px; text-align: center; cursor: pointer;
+      font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 2px;
+      text-transform: uppercase; border-radius: 6px; transition: all 0.2s;
+      color: var(--text-muted);
+    }
+    .verify-tab.active { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+
+    .verify-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 32px; }
+    .verify-panel h3 { font-family: var(--font-display); font-size: 1rem; letter-spacing: 2px; margin-bottom: 24px; }
+
+    /* Result card */
+    .result-card {
+      border-radius: 8px; padding: 32px;
+      display: none; position: relative; overflow: hidden;
+    }
+    .result-card.show { display: block; }
+    .result-card.pass {
+      background: rgba(0,255,136,0.04); border: 1px solid rgba(0,255,136,0.3);
+    }
+    .result-card.fail {
+      background: var(--red-dim); border: 1px solid var(--border-red);
+    }
+    .result-icon { font-size: 3rem; margin-bottom: 20px; }
+    .result-title { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 2px; margin-bottom: 8px; }
+    .result-card.pass .result-title { color: #00ff88; }
+    .result-card.fail .result-title { color: var(--red); }
+    .result-details { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .result-detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 6px; gap: 16px; }
+    .result-detail-key { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); letter-spacing: 2px; flex-shrink: 0; }
+    .result-detail-val { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text); text-align: right; word-break: break-all; }
+    .result-detail-val.green { color: #00ff88; }
+    .result-detail-val.red { color: var(--red); }
+    .result-detail-val.cyan { color: var(--cyan); }
+
+    /* History */
+    .verify-history { display: flex; flex-direction: column; gap: 0; }
+    .history-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 20px; border-bottom: 1px solid rgba(0,229,255,0.05);
+      transition: background 0.2s; cursor: pointer;
+    }
+    .history-item:hover { background: var(--cyan-dim); }
+    .history-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; }
+    .history-badge.pass { background: rgba(0,255,136,0.15); color: #00ff88; }
+    .history-badge.fail { background: var(--red-dim); color: var(--red); }
+    .history-info { flex: 1; min-width: 0; }
+    .history-name { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-hash { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); }
+    .history-time { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); flex-shrink: 0; }
+
+    @media (max-width: 1024px) { .verify-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="section-label animate-left">On-Chain Proof</div>
+    <h1 class="section-title animate-up d1">Verify <span class="accent">Authenticity</span></h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;max-width:500px;" class="animate-up d2">
+      Drop a file or paste a hash — ProofChain checks it against the blockchain in seconds.
+    </p>
+  </div>
+</div>
+
+<section class="section" style="padding-top:40px;">
+  <div class="container">
+    <div class="verify-layout">
+
+      <!-- Left: Verify interface -->
+      <div class="verify-main">
+
+        <!-- Tabs -->
+        <div class="verify-tabs reveal">
+          <div class="verify-tab active" onclick="switchTab('file',this)">📄 By File</div>
+          <div class="verify-tab" onclick="switchTab('hash',this)">🔑 By Hash</div>
+          <div class="verify-tab" onclick="switchTab('cert',this)">🎖 By Certificate</div>
+        </div>
+
+        <!-- Tab panels -->
+        <div id="tab-file" class="verify-panel reveal d1">
+          <h3>Drop Document to Verify</h3>
+          <div class="drop-zone" id="verify-drop" onclick="document.getElementById('verify-file').click()" style="min-height:220px;padding:50px;">
+            <div class="corner-tl"></div>
+            <div class="corner-br"></div>
+            <div style="font-size:2.5rem;transition:all 0.4s;" id="verify-drop-icon">🔍</div>
+            <div style="font-family:var(--font-display);font-size:0.9rem;letter-spacing:2px;">Drop file to verify</div>
+            <p style="color:var(--text-muted);font-size:0.85rem;">or click to browse</p>
+          </div>
+          <input type="file" id="verify-file" style="display:none;">
+        </div>
+
+        <div id="tab-hash" class="verify-panel reveal d1" style="display:none;">
+          <h3>Verify by Hash</h3>
+          <div class="form-group">
+            <label class="form-label">Document Hash (SHA-256 / SHA-3)</label>
+            <input type="text" class="form-input" id="hash-input" placeholder="0x3f8a9c2d1b4e7f…" style="font-family:var(--font-mono);font-size:0.85rem;">
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.75rem;padding:14px;" onclick="verifyHash()">
+            ✦ Verify Hash on Chain
+          </button>
+        </div>
+
+        <div id="tab-cert" class="verify-panel reveal d1" style="display:none;">
+          <h3>Verify by Certificate ID</h3>
+          <div class="form-group">
+            <label class="form-label">ProofChain Certificate ID</label>
+            <input type="text" class="form-input" placeholder="PC-2025-XXXX-XXXX" style="font-family:var(--font-mono);font-size:0.85rem;">
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.75rem;padding:14px;" onclick="verifyHash()">
+            ✦ Look Up Certificate
+          </button>
+        </div>
+
+        <!-- Result -->
+        <div id="result-pass" class="result-card pass reveal">
+          <div class="result-icon">✅</div>
+          <div class="result-title">Document Authentic</div>
+          <p style="color:var(--text-muted);font-size:0.9rem;">This document matches its on-chain record exactly. No tampering detected.</p>
+          <div class="result-details">
+            <div class="result-detail-row">
+              <span class="result-detail-key">Hash</span>
+              <span class="result-detail-val cyan" id="res-hash">0x3f8a9c2d1b4e7f…</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Status</span>
+              <span class="result-detail-val green">✓ VERIFIED</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Block</span>
+              <span class="result-detail-val cyan">#52,841,023</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Anchored</span>
+              <span class="result-detail-val">2025-11-14 09:32 UTC</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Network</span>
+              <span class="result-detail-val">Polygon</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Tx Hash</span>
+              <span class="result-detail-val cyan">0xa1b2c3…8f9e0d</span>
+            </div>
+          </div>
+          <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-cyan" onclick="downloadCert()" style="font-size:0.7rem;">⬇ Download Certificate</button>
+            <button class="btn btn-ghost" onclick="shareCert()" style="font-size:0.7rem;">🔗 Share Link</button>
+          </div>
+        </div>
+
+        <div id="result-fail" class="result-card fail reveal">
+          <div class="result-icon">🚫</div>
+          <div class="result-title">Tamper Detected</div>
+          <p style="color:var(--text-muted);font-size:0.9rem;">This document does not match its blockchain record. It may have been altered or forged.</p>
+          <div class="result-details">
+            <div class="result-detail-row">
+              <span class="result-detail-key">Status</span>
+              <span class="result-detail-val red">✗ INVALID</span>
+            </div>
+            <div class="result-detail-row">
+              <span class="result-detail-key">Hash Mismatch</span>
+              <span class="result-detail-val red">On-chain ≠ Computed</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: History + Info -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <div class="panel reveal">
+          <div class="panel-header">
+            <div class="panel-title">Verification History</div>
+            <span class="badge badge-cyan">Recent</span>
+          </div>
+          <div class="verify-history">
+            <div class="history-item" onclick="showResult('pass','0x3f8a…c92d')">
+              <div class="history-badge pass">✓</div>
+              <div class="history-info">
+                <div class="history-name">Contract_Q4_2025.pdf</div>
+                <div class="history-hash">0x3f8a…c92d</div>
+              </div>
+              <div class="history-time">2m ago</div>
+            </div>
+            <div class="history-item" onclick="showResult('pass','0xa1b2…e44f')">
+              <div class="history-badge pass">✓</div>
+              <div class="history-info">
+                <div class="history-name">Diploma_Riya.pdf</div>
+                <div class="history-hash">0xa1b2…e44f</div>
+              </div>
+              <div class="history-time">1h ago</div>
+            </div>
+            <div class="history-item" onclick="showResult('fail','0xd9c1…7b2a')">
+              <div class="history-badge fail">✗</div>
+              <div class="history-info">
+                <div class="history-name">LandDeed_Block7.jpg</div>
+                <div class="history-hash">0xd9c1…7b2a</div>
+              </div>
+              <div class="history-time">3h ago</div>
+            </div>
+            <div class="history-item" onclick="showResult('pass','0x5e4f…9c1b')">
+              <div class="history-badge pass">✓</div>
+              <div class="history-info">
+                <div class="history-name">Invoice_INV-9821.pdf</div>
+                <div class="history-hash">0x5e4f…9c1b</div>
+              </div>
+              <div class="history-time">1d ago</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel reveal d1" style="background:var(--cyan-dim);border-color:rgba(0,229,255,0.2);">
+          <div style="padding:24px;">
+            <div style="font-family:var(--font-display);font-size:0.8rem;letter-spacing:2px;color:var(--cyan);margin-bottom:16px;">How Verification Works</div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <span style="color:var(--cyan);font-family:var(--font-mono);font-size:0.7rem;margin-top:2px;">01</span>
+                <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">File is hashed in your browser using SHA-256</p>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <span style="color:var(--cyan);font-family:var(--font-mono);font-size:0.7rem;margin-top:2px;">02</span>
+                <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">Hash is compared against the on-chain record</p>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <span style="color:var(--cyan);font-family:var(--font-mono);font-size:0.7rem;margin-top:2px;">03</span>
+                <p style="color:var(--text-muted);font-size:0.85rem;line-height:1.5;">Match = authentic. Mismatch = tampered.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel reveal d2">
+          <div style="padding:24px;">
+            <div style="font-family:var(--font-display);font-size:0.8rem;letter-spacing:2px;margin-bottom:16px;">Network Stats</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-muted);font-size:0.85rem;">Verifications today</span>
+                <span style="font-family:var(--font-mono);color:var(--cyan);" data-count="4821">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-muted);font-size:0.85rem;">Pass rate</span>
+                <span style="font-family:var(--font-mono);color:#00ff88;">97.8%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-muted);font-size:0.85rem;">Avg verify time</span>
+                <span style="font-family:var(--font-mono);color:var(--cyan);">1.2s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="upload.html">Upload</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+function switchTab(name, el) {
+  ['file','hash','cert'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = 'none';
+  });
+  document.getElementById('tab-'+name).style.display = 'block';
+  document.querySelectorAll('.verify-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// File drop verify
+const vDrop = document.getElementById('verify-drop');
+['dragenter','dragover'].forEach(e => vDrop.addEventListener(e, ev => { ev.preventDefault(); vDrop.classList.add('dragover'); }));
+['dragleave','drop'].forEach(e => vDrop.addEventListener(e, ev => { ev.preventDefault(); vDrop.classList.remove('dragover'); }));
+vDrop.addEventListener('drop', ev => doVerifyFile(ev.dataTransfer.files[0]));
+document.getElementById('verify-file').addEventListener('change', e => doVerifyFile(e.target.files[0]));
+
+async function doVerifyFile(file) {
+  if (!file) return;
+  document.getElementById('verify-drop-icon').textContent = '⏳';
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  const hash = '0x' + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
+  await new Promise(r => setTimeout(r, 1000));
+  // Simulate pass (random for demo)
+  showResult(Math.random() > 0.3 ? 'pass' : 'fail', hash);
+  document.getElementById('verify-drop-icon').textContent = '🔍';
+}
+
+function verifyHash() {
+  const h = document.getElementById('hash-input')?.value;
+  if (!h) return;
+  showResult('pass', h);
+}
+
+function showResult(type, hash) {
+  document.getElementById('result-pass').classList.remove('show');
+  document.getElementById('result-fail').classList.remove('show');
+  document.getElementById('result-' + type).classList.add('show');
+  if (hash && document.getElementById('res-hash')) document.getElementById('res-hash').textContent = hash.length > 20 ? hash.slice(0,20)+'…' : hash;
+  document.getElementById('result-'+type).scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function downloadCert() { alert('Certificate PDF download — connect to backend to implement.'); }
+function shareCert() { navigator.clipboard?.writeText(location.href); alert('Verification link copied!'); }
+</script>
+</body>
+</html>

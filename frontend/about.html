@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — ProofChain</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero { padding:120px 0 60px; position:relative; overflow:hidden; background:var(--bg2); border-bottom:1px solid var(--border); }
+    .page-hero-bg { position:absolute; inset:0; background: radial-gradient(ellipse 60% 100% at 30% 50%, rgba(0,229,255,0.05) 0%, transparent 60%); }
+
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+    .about-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 400px;
+    }
+    .about-hex-grid {
+      display: grid; grid-template-columns: repeat(4, 60px); gap: 8px;
+      position: relative;
+    }
+    .about-hex {
+      width: 60px; height: 60px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; cursor: default; transition: all 0.3s;
+    }
+    .about-hex:hover { transform: scale(1.15); }
+    .hex-c { background: var(--cyan-dim); border: 1px solid rgba(0,229,255,0.3); }
+    .hex-r { background: var(--red-dim); }
+    .hex-d { background: var(--surface2); }
+
+    /* Mission */
+    .mission-text { font-size: 1.1rem; line-height: 1.8; color: var(--text-muted); }
+    .mission-text strong { color: var(--cyan); font-weight: 600; }
+
+    /* Values */
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .value-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 28px; text-align: center; transition: all 0.3s;
+    }
+    .value-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); }
+    .value-icon { font-size: 2rem; margin-bottom: 12px; }
+    .value-title { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 8px; }
+    .value-desc { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; }
+
+    /* Team */
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .team-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 24px; text-align: center; transition: all 0.3s; overflow: hidden;
+    }
+    .team-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); }
+    .team-avatar {
+      width: 70px; height: 70px; border-radius: 50%;
+      background: var(--surface2); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 16px;
+      transition: border-color 0.3s;
+    }
+    .team-card:hover .team-avatar { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+    .team-name { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 4px; }
+    .team-role { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); letter-spacing: 2px; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--cyan), var(--red)); opacity: 0.3; }
+    .timeline-item { position: relative; margin-bottom: 40px; }
+    .timeline-dot {
+      position: absolute; left: -36px; top: 6px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--cyan); border: 2px solid var(--bg);
+      box-shadow: var(--glow-cyan);
+    }
+    .timeline-year { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); letter-spacing: 3px; margin-bottom: 4px; }
+    .timeline-title { font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 1px; margin-bottom: 6px; }
+    .timeline-desc { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; }
+
+    @media (max-width: 1024px) { .about-grid { grid-template-columns: 1fr; } .about-visual { display: none; } .values-grid { grid-template-columns: 1fr; } .team-grid { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+<script src="navbar.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="grid-pattern"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="section-label animate-left">Our Mission</div>
+    <h1 class="section-title animate-up d1">Making <span class="accent">Forgery</span> <span class="accent-red">Impossible</span></h1>
+    <p style="color:var(--text-muted);font-size:1.05rem;max-width:560px;" class="animate-up d2">
+      ProofChain was founded on a single belief: no document should ever be falsifiable. We're building the infrastructure to make that true.
+    </p>
+  </div>
+</div>
+
+<!-- Mission section -->
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="section-label reveal">Why We Exist</div>
+        <h2 class="section-title reveal d1">Trust Shouldn't <span class="accent">Require</span> Middlemen</h2>
+        <p class="mission-text reveal d2">
+          Every day, millions of documents are forged — from academic credentials to medical records. Traditional verification relies on <strong>phone calls, trust assumptions, and slow bureaucracy</strong>.<br><br>
+          ProofChain replaces all of that with <strong>mathematics and cryptography</strong>. If it's on-chain, it's authentic. Period.
+        </p>
+        <div style="display:flex;gap:24px;margin-top:40px;" class="reveal d3">
+          <div>
+            <div class="stat-value" data-count="124500">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);letter-spacing:2px;margin-top:4px;">Docs Anchored</div>
+          </div>
+          <div>
+            <div class="stat-value" style="color:var(--red);" data-count="1200">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);letter-spacing:2px;margin-top:4px;">Organizations</div>
+          </div>
+          <div>
+            <div class="stat-value" data-count="47">0</div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);letter-spacing:2px;margin-top:4px;">Countries</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-visual reveal">
+        <div class="about-hex-grid">
+          <div class="about-hex hex-c">🔗</div>
+          <div class="about-hex hex-d">📄</div>
+          <div class="about-hex hex-r">🛡</div>
+          <div class="about-hex hex-c">⚡</div>
+          <div class="about-hex hex-d">🌐</div>
+          <div class="about-hex hex-c">🔐</div>
+          <div class="about-hex hex-c">✦</div>
+          <div class="about-hex hex-r">⛓</div>
+          <div class="about-hex hex-r">🎯</div>
+          <div class="about-hex hex-d">📊</div>
+          <div class="about-hex hex-c">🔑</div>
+          <div class="about-hex hex-d">📋</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label reveal">Our Values</div>
+    <h2 class="section-title reveal d1">Built on <span class="accent">Principles</span></h2>
+    <div class="values-grid" style="margin-top:48px;">
+      <div class="value-card reveal">
+        <div class="value-icon">🔒</div>
+        <div class="value-title">Privacy First</div>
+        <p class="value-desc">We never store your documents. Hashing happens client-side. We only see the fingerprint.</p>
+      </div>
+      <div class="value-card reveal d1">
+        <div class="value-icon">⚖</div>
+        <div class="value-title">Radical Transparency</div>
+        <p class="value-desc">All anchored hashes are publicly verifiable on-chain. No black boxes, no trust assumptions.</p>
+      </div>
+      <div class="value-card reveal d2">
+        <div class="value-icon">🌐</div>
+        <div class="value-title">Decentralized</div>
+        <p class="value-desc">No single point of failure. Blockchain permanence means records survive even if we don't.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="section">
+  <div class="container">
+    <div class="section-label reveal">The Team</div>
+    <h2 class="section-title reveal d1">Who Builds <span class="accent-red">ProofChain</span></h2>
+    <div class="team-grid" style="margin-top:48px;">
+      <div class="team-card reveal">
+        <div class="team-avatar">👩‍💻</div>
+        <div class="team-name">Priya Nair</div>
+        <div class="team-role">CEO & Co-Founder</div>
+      </div>
+      <div class="team-card reveal d1">
+        <div class="team-avatar">🧑‍🔬</div>
+        <div class="team-name">Arjun Mehta</div>
+        <div class="team-role">CTO & Protocol Lead</div>
+      </div>
+      <div class="team-card reveal d2">
+        <div class="team-avatar">👩‍🎨</div>
+        <div class="team-name">Sara Kim</div>
+        <div class="team-role">Head of Design</div>
+      </div>
+      <div class="team-card reveal d3">
+        <div class="team-avatar">🧑‍💼</div>
+        <div class="team-name">Rohan Das</div>
+        <div class="team-role">Head of Partnerships</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline -->
+<section class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;">
+      <div>
+        <div class="section-label reveal">History</div>
+        <h2 class="section-title reveal d1">Our <span class="accent">Journey</span></h2>
+        <div class="timeline" style="margin-top:40px;">
+          <div class="timeline-item reveal d2">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2022 · Q1</div>
+            <div class="timeline-title">Founded in Bangalore</div>
+            <p class="timeline-desc">ProofChain incorporated after discovering 40% of submitted credentials in a hiring process were falsified.</p>
+          </div>
+          <div class="timeline-item reveal d3">
+            <div class="timeline-dot" style="background:var(--red);box-shadow:var(--glow-red);"></div>
+            <div class="timeline-year">2022 · Q4</div>
+            <div class="timeline-title">First 1,000 Anchors</div>
+            <p class="timeline-desc">Partnered with 3 universities in India to pilot credential anchoring.</p>
+          </div>
+          <div class="timeline-item reveal d4">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2023 · Q2</div>
+            <div class="timeline-title">Series A — $8M</div>
+            <p class="timeline-desc">Raised Series A to expand to 12 countries and launch Enterprise API.</p>
+          </div>
+          <div class="timeline-item reveal d5">
+            <div class="timeline-dot" style="background:var(--red);box-shadow:var(--glow-red);"></div>
+            <div class="timeline-year">2025 · Today</div>
+            <div class="timeline-title">124,000+ Docs On-Chain</div>
+            <p class="timeline-desc">Serving 1,200+ organizations across education, legal, and healthcare.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding-top:60px;">
+        <div class="card reveal" style="margin-bottom:24px;">
+          <div class="corner-tl"></div>
+          <h3 style="font-family:var(--font-display);font-size:0.9rem;letter-spacing:2px;margin-bottom:12px;">Contact Us</h3>
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-input" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" placeholder="you@company.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Tell us about your use case…"></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:0.7rem;" onclick="this.textContent='✓ Sent!'">Send Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">© 2025 ProofChain Protocol</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="solutions.html">Solutions</a></li>
+        <li><a href="verify.html">Verify</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
